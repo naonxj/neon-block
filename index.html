@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b16">
+    <link rel="icon" href="data:,">
+    <title>NEON BLOCK : OVERDRIVE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="app">
+
+    <header class="header">
+        <div class="eyebrow">ARCADE PUZZLE SYSTEM / 01</div>
+        <h1>NEON <span>BLOCK</span></h1>
+        <div class="subtitle">O V E R D R I V E</div>
+        <p class="intro">
+            블록을 쌓고 30개의 줄을 제거하여 챌린지를 완료하세요.
+        </p>
+    </header>
+
+    <div class="status-bar">
+        <span class="live-dot"></span>
+        <span id="status">대기</span>
+        <span class="separator">/</span>
+        <span id="time">00:00</span>
+        <span class="mode">CHALLENGE MODE</span>
+    </div>
+
+    <section class="game-layout">
+
+        <aside class="left-panel">
+
+            <div class="panel">
+                <h2>HOLD</h2>
+                <canvas id="hold" width="120" height="100"></canvas>
+                <p class="hint">C · 블록 보관</p>
+            </div>
+
+            <div class="panel stats">
+                <div class="stat">
+                    <span>SCORE</span>
+                    <strong id="score">000000</strong>
+                </div>
+
+                <div class="stat">
+                    <span>LEVEL</span>
+                    <strong id="level">01</strong>
+                </div>
+
+                <div class="stat">
+                    <span>LINES</span>
+                    <strong id="lines">0 / 30</strong>
+                </div>
+
+                <div class="stat">
+                    <span>COMBO</span>
+                    <strong id="combo">×0</strong>
+                </div>
+            </div>
+
+            <div class="panel progress-panel">
+                <h2>MISSION</h2>
+                <div class="progress-track">
+                    <div id="progress"></div>
+                </div>
+                <p id="mission-text">목표 달성률 0%</p>
+            </div>
+
+        </aside>
+
+        <section class="board-section">
+
+            <div class="board-frame">
+
+                <canvas
+                    id="board"
+                    width="300"
+                    height="600"
+                    aria-label="블록 퍼즐 게임 보드">
+                </canvas>
+
+                <div id="overlay" class="overlay">
+                    <div class="overlay-content">
+                        <div class="eyebrow">SYSTEM ONLINE</div>
+                        <h2 id="message">READY?</h2>
+                        <p id="detail">
+                            30줄을 제거하고<br>최고의 플레이를 기록하세요.
+                        </p>
+                        <button id="start" class="primary">
+                            게임 시작
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="feedback" class="feedback" aria-live="polite">
+                SYSTEM READY
+            </div>
+
+        </section>
+
+        <aside class="right-panel">
+
+            <div class="panel">
+                <h2>NEXT</h2>
+                <canvas id="next" width="120" height="270"></canvas>
+            </div>
+
+            <div class="panel">
+                <h2>CONTROLS</h2>
+
+                <div class="control">
+                    <kbd>←</kbd><kbd>→</kbd>
+                    <span>이동</span>
+                </div>
+
+                <div class="control">
+                    <kbd>↑</kbd>
+                    <span>회전</span>
+                </div>
+
+                <div class="control">
+                    <kbd>↓</kbd>
+                    <span>빠른 낙하</span>
+                </div>
+
+                <div class="control">
+                    <kbd>SPACE</kbd>
+                    <span>즉시 낙하</span>
+                </div>
+
+                <div class="control">
+                    <kbd>C</kbd>
+                    <span>보관</span>
+                </div>
+
+                <div class="control">
+                    <kbd>P</kbd>
+                    <span>일시정지</span>
+                </div>
+
+            </div>
+
+            <button id="pause" class="secondary">
+                Ⅱ 일시정지
+            </button>
+
+            <button id="restart" class="secondary">
+                ↻ 다시 시작
+            </button>
+
+        </aside>
+
+    </section>
+
+    <section class="rules panel">
+        <h2>MISSION RULES</h2>
+        <p>
+            가로 한 줄을 블록으로 채우면 해당 줄이 제거됩니다.
+            10줄마다 레벨이 증가하며, 30줄 제거 시 성공합니다.
+            새로운 블록을 생성할 공간이 없으면 실패합니다.
+        </p>
+    </section>
+
+    <details class="panel debug-panel">
+        <summary>개발용 입력 확인 및 안정성 검사</summary>
+
+        <p id="debug"></p>
+
+        <button id="input-test" class="secondary">
+            회전 입력 10회 검사 (새 판)
+        </button>
+
+        <pre id="test-result">검사 미실행</pre>
+    </details>
+
+    <footer>
+        NEON BLOCK / OVERDRIVE · BROWSER ARCADE
+    </footer>
+
+</main>
+
+<script type="module" src="js/game.js"></script>
+
+</body>
+</html>
