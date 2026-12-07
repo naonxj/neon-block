@@ -425,3 +425,112 @@ footer {
         font-size: 16px;
     }
 }
+@media (max-height: 768px) and (min-width: 1000px) {
+    :root {
+        --cell: clamp(14px, calc((100vh - 255px) / 20), 26px);
+    }
+
+    .app {
+        padding: 8px 16px 12px;
+    }
+
+    .header {
+        margin-bottom: 6px;
+    }
+
+    .eyebrow {
+        font-size: 9px;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: clamp(26px, 3.2vw, 38px);
+        letter-spacing: 4px;
+    }
+
+    .subtitle {
+        font-size: 10px;
+    }
+
+    .intro {
+        margin-top: 4px;
+        font-size: 11px;
+    }
+
+    .status-bar {
+        margin: 0 auto 8px;
+        padding: 5px 10px;
+        font-size: 11px;
+    }
+
+    .game-layout {
+        gap: 8px;
+    }
+
+    .left-panel,
+    .right-panel {
+        gap: 7px;
+    }
+
+    .panel {
+        padding: 8px;
+    }
+
+    .panel h2 {
+        margin-bottom: 6px;
+        font-size: 9px;
+    }
+
+    #hold {
+        height: 56px;
+    }
+
+    #next {
+        height: 150px;
+    }
+
+    .hint {
+        font-size: 9px;
+    }
+
+    .stat span {
+        font-size: 9px;
+    }
+
+    .stat strong {
+        font-size: 16px;
+    }
+
+    .control {
+        margin: 4px 0;
+        font-size: 10px;
+    }
+
+    kbd {
+        font-size: 9px;
+        padding: 2px 4px;
+    }
+
+    .secondary {
+        padding: 7px 6px;
+        font-size: 11px;
+    }
+
+    .rules,
+    .debug-panel {
+        margin: 6px auto;
+        padding: 8px 10px;
+    }
+
+    .rules p,
+    .debug-panel p,
+    #test-result {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    footer {
+        padding: 6px;
+        font-size: 8px;
+    }
+}
