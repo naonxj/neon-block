@@ -534,3 +534,284 @@ footer {
         font-size: 8px;
     }
 }
+/* ========================================
+   Responsive Layout Improvement
+   작은 브라우저 창 및 낮은 화면 대응
+======================================== */
+
+@media (max-width: 999px), (max-height: 650px) {
+
+    :root {
+        --cell: clamp(
+            6px,
+            min(
+                calc((100dvh - 135px) / 20),
+                calc((100vw - 200px) / 10)
+            ),
+            26px
+        );
+    }
+
+    .app {
+        padding: 6px 10px;
+    }
+
+    .header {
+        margin-bottom: 5px;
+    }
+
+    .header .eyebrow {
+        font-size: 8px;
+        letter-spacing: 2px;
+    }
+
+    h1 {
+        font-size: clamp(20px, 4vw, 32px);
+        letter-spacing: 3px;
+        margin: 1px 0;
+    }
+
+    .subtitle {
+        font-size: 8px;
+    }
+
+    .intro {
+        font-size: 10px;
+        margin: 3px 0 0;
+    }
+
+    .status-bar {
+        margin-bottom: 6px;
+        padding: 4px 8px;
+        font-size: 10px;
+    }
+
+    .game-layout {
+        grid-template-columns:
+            minmax(65px, 120px)
+            minmax(0, calc(var(--cell) * 10 + 4px))
+            minmax(65px, 120px);
+
+        gap: 5px;
+    }
+
+    .left-panel,
+    .right-panel {
+        gap: 5px;
+    }
+
+    .panel {
+        padding: 5px;
+        border-radius: 6px;
+    }
+
+    .panel h2 {
+        font-size: 8px;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    #hold {
+        height: clamp(25px, 8dvh, 55px);
+        width: 100%;
+    }
+
+    #next {
+        height: clamp(65px, 24dvh, 145px);
+        width: 100%;
+    }
+
+    .hint {
+        font-size: 8px;
+    }
+
+    .stats {
+        gap: 5px;
+    }
+
+    .stat {
+        gap: 1px;
+    }
+
+    .stat span {
+        font-size: 8px;
+    }
+
+    .stat strong {
+        font-size: clamp(11px, 2vw, 18px);
+    }
+
+    .progress-track {
+        height: 4px;
+    }
+
+    #mission-text {
+        font-size: 8px;
+        margin-top: 4px;
+    }
+
+    .control {
+        font-size: 9px;
+        margin: 3px 0;
+        gap: 2px;
+    }
+
+    kbd {
+        font-size: 8px;
+        padding: 2px 3px;
+    }
+
+    .secondary {
+        font-size: 9px;
+        padding: 5px 3px;
+    }
+
+    .overlay {
+        padding: 5px;
+    }
+
+    .overlay .eyebrow {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .overlay h2 {
+        font-size: clamp(14px, 3vw, 26px);
+        margin: 6px 0;
+        letter-spacing: 1px;
+    }
+
+    .overlay p {
+        font-size: 10px;
+        line-height: 1.4;
+    }
+
+    .primary {
+        margin-top: 5px;
+        padding: 7px 3px;
+        font-size: 10px;
+    }
+
+    .feedback {
+        min-height: 16px;
+        padding: 3px 0;
+        font-size: 8px;
+    }
+
+    footer {
+        font-size: 8px;
+        padding: 5px;
+    }
+}
+
+
+/* 높이가 매우 낮은 창 */
+
+@media (max-height: 550px) {
+
+    :root {
+        --cell: clamp(
+            6px,
+            min(
+                calc((100dvh - 100px) / 20),
+                calc((100vw - 200px) / 10)
+            ),
+            22px
+        );
+    }
+
+    .header .eyebrow,
+    .header .intro {
+        display: none;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    #hold {
+        height: 32px;
+    }
+
+    #next {
+        height: 85px;
+    }
+
+    .stats {
+        gap: 3px;
+    }
+
+    .stat strong {
+        font-size: 13px;
+    }
+
+    .control {
+        margin: 2px 0;
+    }
+
+    .progress-panel {
+        display: none;
+    }
+}
+
+
+/* 너비가 매우 좁은 창 */
+
+@media (max-width: 400px) {
+
+    :root {
+        --cell: clamp(
+            6px,
+            min(
+                calc((100dvh - 240px) / 20),
+                calc((100vw - 90px) / 10)
+            ),
+            20px
+        );
+    }
+
+    .game-layout {
+        grid-template-columns: minmax(0, 1fr) 70px;
+        max-width: 340px;
+        margin: auto;
+    }
+
+    .left-panel {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 60px minmax(0, 1fr);
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .board-section {
+        grid-column: 1;
+        grid-row: 2;
+        width: calc(var(--cell) * 10 + 4px);
+        max-width: 100%;
+        justify-self: center;
+    }
+
+    .right-panel {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .progress-panel {
+        display: none;
+    }
+
+    .hint {
+        display: none;
+    }
+
+    .control {
+        flex-wrap: wrap;
+    }
+
+    .stat strong {
+        font-size: 12px;
+    }
+}
