@@ -177,6 +177,107 @@
 
         <pre id="test-result">검사 미실행</pre>
     </details>
+    <details class="panel records-panel" id="records-panel">
+
+    <summary>PLAY TEST RECORDS · 난이도 비교 기록</summary>
+
+    <p class="records-subtitle">
+        DIFFICULTY ANALYSIS SYSTEM
+    </p>
+
+    <div class="record-counters">
+
+        <div class="record-counter">
+            <span>BASELINE · 800ms</span>
+            <strong id="record-count-a">0 / 10</strong>
+
+            <div class="record-track">
+                <div id="record-progress-a"></div>
+            </div>
+        </div>
+
+        <div class="record-counter">
+            <span>CHALLENGE · 500ms</span>
+            <strong id="record-count-b">0 / 10</strong>
+
+            <div class="record-track">
+                <div id="record-progress-b"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <p id="record-status" aria-live="polite">
+        실제 플레이 결과를 자동으로 기록합니다.
+    </p>
+
+    <h2>PLAY HISTORY</h2>
+
+    <div class="record-table-wrap">
+
+        <table class="record-table">
+            <thead>
+                <tr>
+                    <th>회차</th>
+                    <th>낙하 간격</th>
+                    <th>점수</th>
+                    <th>줄 수</th>
+                    <th>레벨</th>
+                    <th>시간</th>
+                    <th>결과</th>
+                    <th>실패 원인</th>
+                </tr>
+            </thead>
+
+            <tbody id="record-body"></tbody>
+        </table>
+
+    </div>
+
+    <h2 class="comparison-title">
+        DIFFICULTY COMPARISON
+    </h2>
+
+    <div class="record-table-wrap">
+
+        <table class="record-table comparison-table">
+
+            <thead>
+                <tr>
+                    <th>비교 항목</th>
+                    <th>800ms</th>
+                    <th>500ms</th>
+                </tr>
+            </thead>
+
+            <tbody id="comparison-body"></tbody>
+
+        </table>
+
+    </div>
+
+    <div class="record-buttons">
+
+        <button
+            id="export-records"
+            class="secondary">
+            CSV 기록 내보내기
+        </button>
+
+        <button
+            id="clear-records"
+            class="secondary">
+            비교 기록 초기화
+        </button>
+
+    </div>
+
+    <p class="record-note">
+        실제 성공 및 실패만 기록하며 중도 재시작과
+        개발용 입력 검사는 포함하지 않습니다.
+    </p>
+
+</details>
 
     <footer>
         NEON BLOCK / OVERDRIVE · BROWSER ARCADE

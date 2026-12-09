@@ -12,6 +12,11 @@ import {
     renderPreviews
 } from './render.js';
 
+import {
+    initRecords,
+    recordPlay
+} from './records.js';
+
 const $ = id => document.getElementById(id);
 
 const ctx = $('board').getContext('2d');
@@ -48,7 +53,9 @@ let rotateActions = 0;
 
 let testCount = 0;
 let testing = false;
-
+let runRecorded = false;
+let runInterval = CONFIG.dropInterval;
+let recordEligible = false;
 
 // ========================================
 // 게임 초기화
@@ -102,7 +109,9 @@ function reset() {
     feedback = 'SYSTEM READY';
 
     lastFrame = null;
-
+    runRecorded = false;
+    recordEligible = false;
+    runInterval = CONFIG.dropInterval;
     refillQueue();
 }
 
@@ -112,8 +121,11 @@ function setState(nextState) {
     sync();
 }
 
-function start() {
+function start(isTest = false) {
     reset();
+
+    recordEligible = !isTest;
+    runInterval = CONFIG.dropInterval;
 
     $('test-result').textContent = '검사 미실행';
     $('test-result').style.color = '';
@@ -122,7 +134,9 @@ function start() {
 
     spawn();
 
-    feedback = 'CHALLENGE START';
+    if (state === 'PLAYING') {
+        feedback = 'CHALLENGE START';
+    }
 
     sync();
 }
@@ -294,8 +308,8 @@ function lockPiece() {
     });
 
     if (cells.some(cell => cell.y < 0)) {
-        finish(false);
-        return;
+    finish(false, '블록 상단 초과');
+    return;
     }
 
     for (const cell of cells) {
@@ -411,7 +425,13 @@ function currentInterval() {
 // 게임 성공 및 실패
 // ========================================
 
-function finish(success) {
+function finish(success, reason = '블록 생성 공간 부족') {
+
+    if (
+        state === 'SUCCESS' ||
+        state === 'GAME_OVER'
+    ) return;
+
     active = null;
 
     feedback = success
@@ -419,6 +439,26 @@ function finish(success) {
         : 'SYSTEM OVERLOAD';
 
     setState(success ? 'SUCCESS' : 'GAME_OVER');
+
+    if (
+        !testing &&
+        recordEligible &&
+        !runRecorded
+    ) {
+
+        runRecorded = true;
+
+        recordPlay({
+            interval: runInterval,
+            score: score,
+            lines: lines,
+            level: level,
+            seconds: Number(elapsed.toFixed(1)),
+            result: success ? 'SUCCESS' : 'FAIL',
+            reason: success ? '-' : reason,
+            date: new Date().toISOString()
+        });
+    }
 }
 
 
@@ -711,7 +751,7 @@ function frame(now) {
 $('input-test').onclick = async () => {
     if (testing) return;
 
-    start();
+    start(true);
 
     testing = true;
     testCount++;
@@ -814,6 +854,7 @@ $('input-test').onclick = async () => {
 // ========================================
 // 최초 실행
 // ========================================
+initRecords();
 
 reset();
 sync();
