@@ -197,6 +197,52 @@
             최대한 오래 생존하며 최고 점수를 갱신하세요.
         </p>
     </section>
+<details class="panel effects-panel">
+
+    <summary>
+        GAME SETTINGS · 게임 효과 설정
+    </summary>
+
+    <div class="effects-settings">
+
+        <label for="effects-mode">
+            시각 효과
+        </label>
+
+        <select id="effects-mode">
+
+            <option value="normal">
+                기본 효과
+            </option>
+
+            <option value="reduced">
+                효과 감소
+            </option>
+
+            <option value="off">
+                효과 끄기
+            </option>
+
+        </select>
+
+    </div>
+
+    <p id="effects-status"
+       aria-live="polite">
+        기본 효과 활성화
+    </p>
+
+    <p class="effects-description">
+        줄 제거, 레벨업, 장애물 상승,
+        미션 달성 시 시각 효과가 표시됩니다.
+        설정 변경은 즉시 반영됩니다.
+    </p>
+
+    <p id="effects-debug">
+        이벤트 발생 횟수: 0회
+    </p>
+
+</details>
 
     <details class="panel debug-panel">
         <summary>개발용 입력 확인 및 안정성 검사</summary>

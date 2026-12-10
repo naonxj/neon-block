@@ -16,7 +16,12 @@ import {
     initRecords,
     recordPlay
 } from './records.js';
-
+import {
+    initEffects,
+    triggerEffect,
+    clearEffects,
+    resetEffectDebug
+} from './effects.js';
 const $ = id => document.getElementById(id);
 
 const ctx = $('board').getContext('2d');
@@ -248,6 +253,7 @@ function reset() {
 
     finishReason = '';
     feedback = 'SYSTEM READY';
+    resetEffectDebug();
 
     runRecorded = false;
     recordEligible = false;
@@ -261,8 +267,19 @@ function reset() {
 }
 
 function setState(nextState) {
+
     state = nextState;
+
     lastFrame = null;
+
+    if (
+        nextState === 'PAUSED' ||
+        nextState === 'READY'
+    ) {
+
+        clearEffects();
+    }
+
     sync();
 }
 
@@ -495,7 +512,9 @@ function clearLines() {
     score += Math.max(0, combo - 1) * 50 * level;
 
     lines += cleared;
-
+    if (!testing) {
+    triggerEffect('line');
+    }
     const messages = {
         1: 'SINGLE CLEAR',
         2: 'DOUBLE CLEAR',
@@ -539,7 +558,9 @@ function riseGarbage() {
     garbageRows++;
 
     feedback = 'WARNING · GARBAGE RISE';
-
+    if (!testing) {
+    triggerEffect('garbage');
+}
     // 움직이는 블록도 충돌 시 위로 이동
     if (active) {
 
@@ -609,6 +630,9 @@ function updateLevel() {
         level = nextLevel;
 
         feedback = `LEVEL UP · ${level}`;
+        if (!testing) {
+            triggerEffect('level');
+}
     }
 }
 function updateMission() {
@@ -621,6 +645,9 @@ function updateMission() {
         missionAchieved = true;
 
         feedback = 'MISSION ACHIEVED!';
+        if (!testing) {
+            triggerEffect('mission');
+}
     }
 }
 
@@ -658,7 +685,12 @@ function finish(reason) {
     }
 
     setState('GAME_OVER');
+    if (!testing && recordEligible) {
 
+    triggerEffect(
+        newRecord ? 'best' : 'gameover'
+    );
+}
     if (
         !testing &&
         recordEligible &&
@@ -1203,7 +1235,7 @@ $('input-test').onclick = async () => {
 // ========================================
 // 최초 실행
 // ========================================
-
+initEffects();
 initRecords();
 
 $('reset-best').onclick = () => {

@@ -1254,3 +1254,171 @@ footer {
         font-size: 9px;
     }
 }
+/* ========================================
+   CARD 5 - EFFECT SETTINGS
+======================================== */
+.effects-panel {
+    width: 100%;
+    max-width: 760px;
+    box-sizing: border-box;
+    margin: 8px auto;
+    padding: 14px;
+    min-width: 0;
+}
+.effects-panel summary {
+    color: #ac86ff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.effects-settings {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.effects-settings label {
+    font-size: 12px;
+    color: #dce2ff;
+}
+
+#effects-mode {
+    background: #1b2036;
+    color: #edf0ff;
+    border: 1px solid #454b70;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    max-width: 100%;
+}
+
+#effects-status {
+    color: #46ecaa;
+    font-size: 11px;
+}
+
+.effects-description,
+#effects-debug {
+    color: #929bbd;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+/* ========================================
+   이벤트별 효과 색상
+======================================== */
+
+.board-frame.fx-line {
+    --effect-color: #44e8ff;
+}
+
+.board-frame.fx-level {
+    --effect-color: #ac86ff;
+}
+
+.board-frame.fx-garbage {
+    --effect-color: #ff577d;
+}
+
+.board-frame.fx-mission {
+    --effect-color: #46ecaa;
+}
+
+.board-frame.fx-best {
+    --effect-color: #ffdf61;
+}
+
+.board-frame.fx-gameover {
+    --effect-color: #ff577d;
+}
+
+
+/* ========================================
+   기본 효과
+======================================== */
+
+html[data-effects="normal"]
+.board-frame[class*="fx-"] {
+
+    animation:
+        neon-event 550ms ease-out;
+}
+
+@keyframes neon-event {
+
+    0% {
+        box-shadow:
+            0 0 8px var(--effect-color);
+    }
+
+    40% {
+        box-shadow:
+            0 0 20px var(--effect-color),
+            inset 0 0 10px var(--effect-color);
+    }
+
+    100% {
+        box-shadow:
+            0 0 0 transparent;
+    }
+}
+
+
+/* ========================================
+   효과 감소
+======================================== */
+
+html[data-effects="reduced"]
+.board-frame[class*="fx-"] {
+
+    animation: none !important;
+
+    outline:
+        1px solid var(--effect-color);
+
+    outline-offset: 1px;
+}
+
+
+/* ========================================
+   효과 끄기
+======================================== */
+
+html[data-effects="off"] *,
+html[data-effects="off"] *::before,
+html[data-effects="off"] *::after {
+
+    animation: none !important;
+
+    transition: none !important;
+}
+
+
+/* ========================================
+   작은 화면 대응
+======================================== */
+
+@media (max-width: 620px) {
+
+    .effects-settings {
+        gap: 6px;
+    }
+
+    #effects-mode {
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+
+    .effects-panel summary {
+        font-size: 10px;
+    }
+}
+@media (max-width: 620px) {
+    .effects-panel {
+        padding: 8px;
+    }
+}
