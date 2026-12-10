@@ -6,7 +6,7 @@ export const CONFIG = {
     minimumInterval: 100,
     levelSpeed: 0.75,
     levelSeconds: 20,
-    garbageInterval: 30000,
+    garbageInterval: 10000,
     garbageWarning: 3000,
     missionSeconds: 120
 };
