@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080b16">
     <link rel="icon" href="data:,">
-    <title>NEON BLOCK : OVERDRIVE</title>
+    <title>NEON BLOCK : SURVIVAL</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,7 +17,8 @@
         <h1>NEON <span>BLOCK</span></h1>
         <div class="subtitle">O V E R D R I V E</div>
         <p class="intro">
-            블록을 쌓고 30개의 줄을 제거하여 챌린지를 완료하세요.
+            올라오는 장애물을 제거하며 오래 생존하고
+            최고 점수에 도전하세요.
         </p>
     </header>
 
@@ -44,7 +45,10 @@
                     <span>SCORE</span>
                     <strong id="score">000000</strong>
                 </div>
-
+                <div class="stat">
+                    <span>BEST SCORE</span>
+                    <strong id="best-score">000000</strong>
+                </div>
                 <div class="stat">
                     <span>LEVEL</span>
                     <strong id="level">01</strong>
@@ -52,7 +56,7 @@
 
                 <div class="stat">
                     <span>LINES</span>
-                    <strong id="lines">0 / 30</strong>
+                    <strong id="lines">0</strong>
                 </div>
 
                 <div class="stat">
@@ -60,13 +64,35 @@
                     <strong id="combo">×0</strong>
                 </div>
             </div>
+            <div class="panel survival-mission-panel">
 
-            <div class="panel progress-panel">
-                <h2>MISSION</h2>
+                <h2>SURVIVAL MISSION</h2>
+
+                <strong id="mission-time">
+                    00:00 / 02:00
+                </strong>
+
                 <div class="progress-track">
-                    <div id="progress"></div>
+                    <div id="mission-progress"></div>
                 </div>
-                <p id="mission-text">목표 달성률 0%</p>
+
+                <p id="mission-status">
+                    120초 생존에 도전하세요.
+                </p>
+
+            </div>
+            <div class="panel garbage-panel">
+                <h2>GARBAGE RISE</h2>
+
+                <strong id="garbage-time">30.0s</strong>
+
+                <div class="progress-track">
+                    <div id="garbage-progress"></div>
+                </div>
+
+                <p id="garbage-warning">
+                    다음 장애물 상승까지
+                </p>
             </div>
 
         </aside>
@@ -87,7 +113,8 @@
                         <div class="eyebrow">SYSTEM ONLINE</div>
                         <h2 id="message">READY?</h2>
                         <p id="detail">
-                            30줄을 제거하고<br>최고의 플레이를 기록하세요.
+                            오래 생존하고<br>
+                            최고 점수를 갱신하세요.
                         </p>
                         <button id="start" class="primary">
                             게임 시작
@@ -158,11 +185,16 @@
     </section>
 
     <section class="rules panel">
-        <h2>MISSION RULES</h2>
+        <h2>SURVIVAL RULES</h2>
+
         <p>
-            가로 한 줄을 블록으로 채우면 해당 줄이 제거됩니다.
-            10줄마다 레벨이 증가하며, 30줄 제거 시 성공합니다.
-            새로운 블록을 생성할 공간이 없으면 실패합니다.
+            가로 한 줄을 채우면 블록이 제거되고 점수가 증가합니다.
+            20초마다 레벨이 증가하여 낙하 속도가 빨라집니다.
+            일정 시간마다 아래에서 장애물 블록이 올라옵니다.
+            120초 이상 생존하면 생존 미션에 성공합니다.
+            미션 달성 이후에도 게임은 계속 진행됩니다.
+            블록이 최상단에 도달하면 게임이 종료됩니다.
+            최대한 오래 생존하며 최고 점수를 갱신하세요.
         </p>
     </section>
 
@@ -219,13 +251,14 @@
             <thead>
                 <tr>
                     <th>회차</th>
-                    <th>낙하 간격</th>
+                    <th>상승 간격</th>
                     <th>점수</th>
                     <th>줄 수</th>
                     <th>레벨</th>
-                    <th>시간</th>
-                    <th>결과</th>
-                    <th>실패 원인</th>
+                    <th>생존 시간</th>
+                    <th>미션 결과</th>
+                    <th>최고 기록</th>
+                    <th>종료 원인</th>
                 </tr>
             </thead>
 
@@ -273,8 +306,8 @@
     </div>
 
     <p class="record-note">
-        실제 성공 및 실패만 기록하며 중도 재시작과
-        개발용 입력 검사는 포함하지 않습니다.
+        실제 게임 종료 결과만 기록하며
+        중도 재시작과 개발용 입력 검사는 포함하지 않습니다.
     </p>
 
 </details>

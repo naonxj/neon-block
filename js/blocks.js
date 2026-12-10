@@ -3,10 +3,12 @@ export const ROWS = 20;
 
 export const CONFIG = {
     dropInterval: 800,
-    targetLines: 30,
-    linesPerLevel: 10,
     minimumInterval: 100,
-    levelSpeed: 0.8
+    levelSpeed: 0.75,
+    levelSeconds: 20,
+    garbageInterval: 30000,
+    garbageWarning: 3000,
+    missionSeconds: 120
 };
 
 export const COLORS = {
@@ -16,7 +18,8 @@ export const COLORS = {
     S: '#46ecaa',
     Z: '#ff577d',
     J: '#5d83ff',
-    L: '#ffa34f'
+    L: '#ffa34f',
+    G: '#69778c'
 };
 
 export const SHAPES = {

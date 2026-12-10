@@ -1010,3 +1010,211 @@ footer {
         gap: 5px;
     }
 }
+/* ========================================
+   SURVIVAL MODE
+======================================== */
+
+#best-score {
+    color: #ffdf61;
+    text-shadow: 0 0 12px #ffdf6144;
+}
+
+.garbage-panel {
+    border-color: #65405f;
+    background:
+        linear-gradient(145deg, #24182e, #111526);
+}
+
+.garbage-panel h2 {
+    color: #ff91a9;
+}
+
+#garbage-time {
+    display: block;
+    font-size: 27px;
+    font-weight: 800;
+    color: #44e8ff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 12px #44e8ff44;
+    margin: 6px 0 12px;
+}
+
+#garbage-progress {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    background:
+        linear-gradient(90deg, #ac86ff, #44e8ff);
+}
+
+#garbage-warning {
+    color: #ff91a9;
+    font-size: 10px;
+    line-height: 1.5;
+    margin: 7px 0 0;
+}
+
+#garbage-time.danger-time {
+    color: #ff577d;
+    text-shadow: 0 0 15px #ff577d88;
+}
+
+#garbage-progress.danger-progress {
+    background: #ff577d;
+}
+
+
+/* 작은 화면 대응 */
+
+@media (max-width: 999px), (max-height: 768px) {
+
+    #garbage-time {
+        font-size: 18px;
+        margin: 4px 0 6px;
+    }
+
+    #garbage-warning {
+        font-size: 8px;
+    }
+
+    .garbage-panel {
+        padding: 6px;
+    }
+
+    .stats {
+        gap: 5px;
+    }
+}
+
+@media (max-height: 550px) {
+
+    #garbage-time {
+        font-size: 14px;
+        margin: 3px 0;
+    }
+
+    #garbage-warning {
+        display: none;
+    }
+
+    .garbage-panel h2 {
+        font-size: 8px;
+        margin-bottom: 3px;
+    }
+
+    .stats {
+        gap: 3px;
+    }
+
+    .stat strong {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .garbage-panel {
+        grid-column: 1 / -1;
+    }
+}
+/* ========================================
+   SURVIVAL MISSION
+======================================== */
+
+.survival-mission-panel {
+    border-color: #454b70;
+    background: linear-gradient(
+        145deg,
+        #1c2038,
+        #111526
+    );
+}
+
+.survival-mission-panel h2 {
+    color: #ac86ff;
+    font-size: 11px;
+}
+
+#mission-time {
+    display: block;
+    margin: 8px 0;
+    color: #44e8ff;
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+#mission-progress {
+    width: 0;
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        #ac86ff,
+        #44e8ff
+    );
+}
+
+#mission-status {
+    color: #929bbd;
+    font-size: 10px;
+    line-height: 1.5;
+    margin: 6px 0 0;
+}
+
+#mission-time.mission-complete,
+#mission-status.mission-complete {
+    color: #46ecaa;
+}
+
+#mission-progress.mission-complete {
+    background: #46ecaa;
+}
+
+
+/* 작은 화면 대응 */
+
+@media (max-width: 999px),
+       (max-height: 768px) {
+
+    .survival-mission-panel {
+        padding: 6px;
+    }
+
+    .survival-mission-panel h2 {
+        font-size: 9px;
+    }
+
+    #mission-time {
+        font-size: 12px;
+        margin: 4px 0;
+    }
+
+    #mission-status {
+        font-size: 8px;
+    }
+}
+
+@media (max-height: 550px) {
+
+    .survival-mission-panel {
+        padding: 4px;
+    }
+
+    #mission-time {
+        font-size: 10px;
+        margin: 2px 0;
+    }
+
+    #mission-status {
+        font-size: 8px;
+        margin: 2px 0;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .survival-mission-panel {
+        grid-column: 1 / -1;
+    }
+}

@@ -23,12 +23,13 @@ const ctx = $('board').getContext('2d');
 const holdCtx = $('hold').getContext('2d');
 const nextCtx = $('next').getContext('2d');
 
+const BEST_KEY = 'neon-block-survival-best-v1';
+
 const LABELS = {
     READY: '대기',
     PLAYING: '진행 중',
     PAUSED: '일시정지',
-    SUCCESS: '성공',
-    GAME_OVER: '실패'
+    GAME_OVER: '게임 종료'
 };
 
 let board;
@@ -38,24 +39,73 @@ let held;
 let holdUsed;
 
 let state = 'READY';
+
 let score = 0;
+let bestScore = loadBest();
+let previousBest = bestScore;
+
 let lines = 0;
 let level = 1;
 let combo = 0;
+
 let elapsed = 0;
 let dropTimer = 0;
+let garbageTimer = 0;
+
+let garbageRows = 0;
+let placedBlocks = 0;
+let missionAchieved = false;
 
 let lastFrame = null;
 let feedback = 'SYSTEM READY';
+let finishReason = '';
 
 let rotateInputs = 0;
 let rotateActions = 0;
 
 let testCount = 0;
 let testing = false;
+
 let runRecorded = false;
-let runInterval = CONFIG.dropInterval;
 let recordEligible = false;
+let runInterval = CONFIG.garbageInterval;
+
+
+// ========================================
+// 최고 점수 저장 및 복구
+// ========================================
+
+function loadBest() {
+    try {
+        const raw = localStorage.getItem(BEST_KEY);
+
+        if (raw === null) return 0;
+
+        const value = Number(raw);
+
+        return Number.isSafeInteger(value) && value >= 0
+            ? value
+            : 0;
+
+    } catch {
+        return 0;
+    }
+}
+
+function saveBest() {
+    try {
+        localStorage.setItem(
+            BEST_KEY,
+            String(bestScore)
+        );
+
+        return true;
+
+    } catch {
+        return false;
+    }
+}
+
 
 // ========================================
 // 게임 초기화
@@ -84,7 +134,7 @@ function spawn(type = null) {
     holdUsed = false;
 
     if (collision(active)) {
-        finish(false);
+        finish('블록 생성 공간 부족');
     }
 }
 
@@ -100,18 +150,29 @@ function reset() {
     lines = 0;
     level = 1;
     combo = 0;
+
     elapsed = 0;
     dropTimer = 0;
+    garbageTimer = 0;
+
+    garbageRows = 0;
+    placedBlocks = 0;
+    missionAchieved = false;
 
     rotateInputs = 0;
     rotateActions = 0;
 
+    finishReason = '';
     feedback = 'SYSTEM READY';
 
-    lastFrame = null;
     runRecorded = false;
     recordEligible = false;
-    runInterval = CONFIG.dropInterval;
+    runInterval = CONFIG.garbageInterval;
+
+    previousBest = bestScore;
+
+    lastFrame = null;
+
     refillQueue();
 }
 
@@ -125,19 +186,15 @@ function start(isTest = false) {
     reset();
 
     recordEligible = !isTest;
-    runInterval = CONFIG.dropInterval;
 
     $('test-result').textContent = '검사 미실행';
     $('test-result').style.color = '';
 
+    feedback = 'SURVIVAL START';
+
     setState('PLAYING');
 
     spawn();
-
-    if (state === 'PLAYING') {
-        feedback = 'CHALLENGE START';
-    }
-
     sync();
 }
 
@@ -172,9 +229,17 @@ function collision(piece) {
     return false;
 }
 
+function reachesTop(piece) {
+    return piece.shape.some((row, y) =>
+        row.some(value =>
+            value && piece.y + y < 0
+        )
+    );
+}
+
 
 // ========================================
-// 블록 이동
+// 블록 이동 및 회전
 // ========================================
 
 function move(dx) {
@@ -185,23 +250,16 @@ function move(dx) {
         x: active.x + dx
     };
 
-    if (collision(candidate)) {
-        return false;
-    }
+    if (collision(candidate)) return false;
 
     active = candidate;
     return true;
 }
 
-
-// ========================================
-// 블록 회전 및 간단한 Wall Kick
-// ========================================
-
 function rotate() {
-    if (!active) return false;
-
-    if (active.type === 'O') return false;
+    if (!active || active.type === 'O') {
+        return false;
+    }
 
     const shape = rotateMatrix(active.shape);
 
@@ -236,7 +294,7 @@ function rotate() {
 
 
 // ========================================
-// 자동 낙하 및 착지
+// 블록 낙하
 // ========================================
 
 function stepDown(manual = false) {
@@ -248,9 +306,10 @@ function stepDown(manual = false) {
     };
 
     if (!collision(candidate)) {
+
         active = candidate;
 
-        if (manual) score += 1;
+        if (manual) score++;
 
         return true;
     }
@@ -288,51 +347,42 @@ function hardDrop() {
 
 
 // ========================================
-// 블록 고정
+// 블록 고정 및 줄 제거
 // ========================================
 
 function lockPiece() {
     if (!active) return;
 
-    const cells = [];
+    if (reachesTop(active)) {
+        finish('블록 상단 초과');
+        return;
+    }
 
     active.shape.forEach((row, y) => {
         row.forEach((value, x) => {
+
             if (value) {
-                cells.push({
-                    x: active.x + x,
-                    y: active.y + y
-                });
+                board[active.y + y][active.x + x] =
+                    active.type;
             }
         });
     });
 
-    if (cells.some(cell => cell.y < 0)) {
-    finish(false, '블록 상단 초과');
-    return;
-    }
-
-    for (const cell of cells) {
-        board[cell.y][cell.x] = active.type;
-    }
+    placedBlocks++;
 
     active = null;
     dropTimer = 0;
 
     clearLines();
 
-    if (lines >= CONFIG.targetLines) {
-        finish(true);
+    if (board[0].some(Boolean)) {
+        finish('블록 최상단 도달');
         return;
     }
 
+    // 30줄 성공 조건 제거: 무한 생존
     spawn();
 }
-
-
-// ========================================
-// 줄 제거 및 점수 계산
-// ========================================
 
 function clearLines() {
     const remaining = board.filter(
@@ -357,13 +407,10 @@ function clearLines() {
     combo++;
 
     score += points[cleared] * level;
+
     score += Math.max(0, combo - 1) * 50 * level;
 
     lines += cleared;
-
-    level = Math.floor(
-        lines / CONFIG.linesPerLevel
-    ) + 1;
 
     const messages = {
         1: 'SINGLE CLEAR',
@@ -381,7 +428,55 @@ function clearLines() {
 
 
 // ========================================
-// 블록 보관
+// 장애물 블록 상승
+// ========================================
+
+function riseGarbage() {
+
+    if (state !== 'PLAYING') return;
+
+    // 이미 상단에 블록이 있으면 종료
+    if (board[0].some(Boolean)) {
+        finish('장애물 상승으로 상단 초과');
+        return;
+    }
+
+    // 무작위로 빈칸 하나 선택
+    const hole = Math.floor(Math.random() * COLS);
+
+    const garbage = Array(COLS).fill('G');
+
+    garbage[hole] = null;
+
+    // 기존 블록을 한 칸씩 위로 이동
+    board.shift();
+    board.push(garbage);
+
+    garbageRows++;
+
+    feedback = 'WARNING · GARBAGE RISE';
+
+    // 움직이는 블록도 충돌 시 위로 이동
+    if (active) {
+
+        while (collision(active)) {
+            active.y--;
+
+            if (reachesTop(active)) {
+                finish('장애물 상승으로 블록 상단 초과');
+                return;
+            }
+        }
+    }
+
+    if (board[0].some(Boolean)) {
+        finish('장애물 상승으로 최상단 도달');
+    }
+}
+
+
+// ========================================
+// HOLD
 // ========================================
 
 function holdPiece() {
@@ -392,9 +487,9 @@ function holdPiece() {
     if (held === null) {
         held = current;
         spawn();
+
     } else {
         const previous = held;
-
         held = current;
         spawn(previous);
     }
@@ -409,7 +504,7 @@ function holdPiece() {
 
 
 // ========================================
-// 난이도 설정
+// 생존 시간 기반 난이도
 // ========================================
 
 function currentInterval() {
@@ -420,25 +515,65 @@ function currentInterval() {
     );
 }
 
+function updateLevel() {
 
-// ========================================
-// 게임 성공 및 실패
-// ========================================
+    const nextLevel =
+        Math.floor(elapsed / CONFIG.levelSeconds) + 1;
 
-function finish(success, reason = '블록 생성 공간 부족') {
+    if (nextLevel > level) {
+
+        level = nextLevel;
+
+        feedback = `LEVEL UP · ${level}`;
+    }
+}
+function updateMission() {
 
     if (
-        state === 'SUCCESS' ||
-        state === 'GAME_OVER'
-    ) return;
+        !missionAchieved &&
+        elapsed >= CONFIG.missionSeconds
+    ) {
+
+        missionAchieved = true;
+
+        feedback = 'MISSION ACHIEVED!';
+    }
+}
+
+
+// ========================================
+// 게임 종료 및 최고 점수
+// ========================================
+
+function finish(reason) {
+
+    if (state === 'GAME_OVER') return;
 
     active = null;
+    finishReason = reason;
 
-    feedback = success
-        ? 'MISSION COMPLETE'
-        : 'SYSTEM OVERLOAD';
+    const newRecord = score > previousBest;
 
-    setState(success ? 'SUCCESS' : 'GAME_OVER');
+    let bestSaved = true;
+
+    if (
+        recordEligible &&
+        !testing &&
+        score > bestScore
+    ) {
+        bestScore = score;
+        bestSaved = saveBest();
+    }
+
+    feedback = newRecord
+        ? 'NEW HIGH SCORE!'
+        : 'SURVIVAL ENDED';
+
+    if (!bestSaved) {
+        feedback += ' · 저장 실패';
+    }
+
+    setState('GAME_OVER');
 
     if (
         !testing &&
@@ -450,12 +585,27 @@ function finish(success, reason = '블록 생성 공간 부족') {
 
         recordPlay({
             interval: runInterval,
-            score: score,
-            lines: lines,
-            level: level,
+
+            score,
+            lines,
+            level,
+
             seconds: Number(elapsed.toFixed(1)),
-            result: success ? 'SUCCESS' : 'FAIL',
-            reason: success ? '-' : reason,
+
+            missionTarget: CONFIG.missionSeconds,
+
+            missionResult: missionAchieved
+                ? 'SUCCESS'
+                : 'FAIL',
+
+            result: newRecord
+                ? 'NEW BEST'
+                : 'GAME OVER',
+
+            reason,
+            garbageRows,
+            placedBlocks,
+
             date: new Date().toISOString()
         });
     }
@@ -463,20 +613,23 @@ function finish(success, reason = '블록 생성 공간 부족') {
 
 
 // ========================================
-// 일시정지
+// 일시정지 및 포커스
 // ========================================
 
 function togglePause() {
+
     if (testing) return;
 
     if (state === 'PLAYING') {
         setState('PAUSED');
+
     } else if (state === 'PAUSED') {
         setState('PLAYING');
     }
 }
 
 function autoPause() {
+
     if (state === 'PLAYING' && !testing) {
         setState('PAUSED');
     }
@@ -490,7 +643,7 @@ document.addEventListener('visibilitychange', () => {
 
 
 // ========================================
-// 키보드 입력 처리
+// 키보드 입력
 // ========================================
 
 const CONTROL_KEYS = new Set([
@@ -505,9 +658,12 @@ const CONTROL_KEYS = new Set([
 ]);
 
 window.addEventListener('keydown', event => {
+
     if (!CONTROL_KEYS.has(event.code)) return;
 
-    if (event.target instanceof HTMLButtonElement) return;
+    if (event.target instanceof HTMLButtonElement) {
+        return;
+    }
 
     event.preventDefault();
 
@@ -525,7 +681,8 @@ window.addEventListener('keydown', event => {
 
     if (
         event.repeat &&
-        ['ArrowUp', 'Space', 'KeyC'].includes(event.code)
+        ['ArrowUp', 'Space', 'KeyC']
+            .includes(event.code)
     ) {
         return;
     }
@@ -551,6 +708,7 @@ window.addEventListener('keydown', event => {
             if (rotate()) {
                 rotateActions++;
             }
+
             break;
 
         case 'Space':
@@ -571,6 +729,7 @@ window.addEventListener('keydown', event => {
 // ========================================
 
 function formatTime(seconds) {
+
     const total = Math.floor(seconds);
 
     const min = String(
@@ -585,43 +744,125 @@ function formatTime(seconds) {
 }
 
 function sync() {
+
     $('status').textContent = LABELS[state];
 
     $('score').textContent =
         String(score).padStart(6, '0');
 
+    $('best-score').textContent =
+        String(bestScore).padStart(6, '0');
+
     $('level').textContent =
         String(level).padStart(2, '0');
 
-    $('lines').textContent =
-        `${lines} / ${CONFIG.targetLines}`;
+    $('lines').textContent = String(lines);
 
     $('combo').textContent = `×${combo}`;
 
     $('time').textContent = formatTime(elapsed);
 
     $('feedback').textContent = feedback;
+    // ========================================
+    // 생존 미션 화면 표시
+    // ========================================
 
-    const percent = Math.min(
-        100,
-        Math.round(lines / CONFIG.targetLines * 100)
+    const missionElapsed = Math.min(
+        elapsed,
+        CONFIG.missionSeconds
     );
 
-    $('progress').style.width = percent + '%';
+    const missionRemaining = Math.max(
+        0,
+        CONFIG.missionSeconds - elapsed
+    );
 
-    $('mission-text').textContent =
-        `목표 달성률 ${percent}%`;
+    const missionPercent = Math.min(
+        100,
+        elapsed / CONFIG.missionSeconds * 100
+    );
+
+    $('mission-time').textContent =
+        `${formatTime(missionElapsed)} / ` +
+        `${formatTime(CONFIG.missionSeconds)}`;
+
+    $('mission-progress').style.width =
+        `${missionPercent}%`;
+
+    $('mission-time').classList.toggle(
+        'mission-complete',
+        missionAchieved
+    );
+
+    $('mission-progress').classList.toggle(
+        'mission-complete',
+        missionAchieved
+    );
+
+    $('mission-status').classList.toggle(
+        'mission-complete',
+        missionAchieved
+    );
+
+    if (missionAchieved) {
+
+        $('mission-status').textContent =
+            '✓ MISSION ACHIEVED!';
+
+    } else if (state === 'GAME_OVER') {
+
+        $('mission-status').textContent =
+            'MISSION FAILED';
+
+    } else {
+
+        $('mission-status').textContent =
+            `미션까지 ${Math.ceil(missionRemaining)}초`;
+    }
+    // 장애물 타이머 표시
+    const remaining = Math.max(
+        0,
+        CONFIG.garbageInterval - garbageTimer
+    );
+
+    $('garbage-time').textContent =
+        `${(remaining / 1000).toFixed(1)}s`;
+
+    $('garbage-progress').style.width =
+        `${remaining / CONFIG.garbageInterval * 100}%`;
+
+    const warning =
+        remaining <= CONFIG.garbageWarning &&
+        ['PLAYING', 'PAUSED'].includes(state);
+
+    $('garbage-time').classList.toggle(
+        'danger-time',
+        warning
+    );
+
+    $('garbage-progress').classList.toggle(
+        'danger-progress',
+        warning
+    );
+
+    $('garbage-warning').textContent =
+        warning
+            ? 'WARNING · 장애물 상승 임박!'
+            : '다음 장애물 상승까지';
 
     $('debug').textContent =
         `회전 입력 ${rotateInputs}회 / ` +
         `실제 회전 ${rotateActions}회 · ` +
-        `기본 낙하 간격 ${CONFIG.dropInterval}ms · ` +
-        `현재 낙하 간격 ${currentInterval().toFixed(0)}ms`;
+        `기본 낙하 ${CONFIG.dropInterval}ms · ` +
+        `현재 낙하 ${currentInterval().toFixed(0)}ms · ` +
+        `장애물 간격 ${CONFIG.garbageInterval / 1000}초 · ` +
+        `상승한 장애물 ${garbageRows}줄`;
 
     $('overlay').hidden = state === 'PLAYING';
 
     $('pause').disabled =
-        testing || !['PLAYING', 'PAUSED'].includes(state);
+        testing ||
+        !['PLAYING', 'PAUSED'].includes(state);
 
     $('restart').disabled = testing;
 
@@ -633,9 +874,10 @@ function sync() {
             : 'Ⅱ 일시정지';
 
     const messages = {
+
         READY: [
             'READY?',
-            '블록을 쌓아 30줄 제거에 도전하세요.',
+            '오래 생존하고 최고 점수에 도전하세요.',
             '게임 시작'
         ],
 
@@ -645,21 +887,27 @@ function sync() {
             '게임 재개'
         ],
 
-        SUCCESS: [
-            'CLEAR!',
-            `${score}점 · ${lines}줄 · ${formatTime(elapsed)}`,
-            '다시 시작'
-        ],
-
         GAME_OVER: [
-            'GAME OVER',
-            `${score}점 · ${lines}줄 · ${formatTime(elapsed)}`,
+            score > previousBest
+                ? 'NEW BEST!'
+                : 'GAME OVER',
+
+            `${missionAchieved
+                ? 'MISSION SUCCESS'
+                : 'MISSION FAIL'} · ` +
+            `${score}점 · ` +
+            `${lines}줄 · ` +
+            `${formatTime(elapsed)} · ` +
+            finishReason,
+
             '다시 도전'
         ]
     };
 
     if (messages[state]) {
-        const [title, detail, button] = messages[state];
+
+        const [title, detail, button] =
+            messages[state];
 
         $('message').textContent = title;
         $('detail').textContent = detail;
@@ -673,6 +921,7 @@ function sync() {
 // ========================================
 
 $('start').onclick = () => {
+
     if (testing) return;
 
     if (state === 'PAUSED') {
@@ -690,6 +939,7 @@ $('pause').onclick = () => {
 };
 
 $('restart').onclick = () => {
+
     if (testing) return;
 
     start();
@@ -702,6 +952,7 @@ $('restart').onclick = () => {
 // ========================================
 
 function frame(now) {
+
     const dt = lastFrame === null
         ? 0
         : Math.min(now - lastFrame, 100);
@@ -712,11 +963,28 @@ function frame(now) {
 
         elapsed += dt / 1000;
         dropTimer += dt;
+        garbageTimer += dt;
 
+        // 생존 시간에 따른 레벨 증가
+        updateLevel();
+        updateMission();
+        // 장애물 상승
+        while (
+            garbageTimer >= CONFIG.garbageInterval &&
+            state === 'PLAYING'
+        ) {
+
+            garbageTimer -= CONFIG.garbageInterval;
+
+            riseGarbage();
+        }
+
+        // 일반 블록 자동 낙하
         while (
             dropTimer >= currentInterval() &&
             state === 'PLAYING'
         ) {
+
             dropTimer -= currentInterval();
 
             if (!stepDown()) break;
@@ -744,11 +1012,11 @@ function frame(now) {
 
 
 // ========================================
-// 연속 입력 자동 검사
-// T02-C06 / T02-C12
+// 기존 연속 입력 검사 유지
 // ========================================
 
 $('input-test').onclick = async () => {
+
     if (testing) return;
 
     start(true);
@@ -759,7 +1027,6 @@ $('input-test').onclick = async () => {
     $('input-test').disabled = true;
     $('input-test').blur();
 
-    // 빈 보드와 T 블록으로 동일한 검사 환경 구성
     active = makePiece('T');
     active.y = 3;
 
@@ -772,12 +1039,13 @@ $('input-test').onclick = async () => {
     report.textContent = '검사 진행 중...';
 
     let correct = 0;
+
     const startTime = performance.now();
 
     for (let i = 0; i < 10; i++) {
 
         const before = active.rotation;
-        const beforeShape = JSON.stringify(active.shape);
+
         const expectedShape = JSON.stringify(
             rotateMatrix(active.shape)
         );
@@ -795,15 +1063,13 @@ $('input-test').onclick = async () => {
         window.dispatchEvent(
             new KeyboardEvent('keyup', {
                 code: 'ArrowUp',
-                bubbles: true,
-                cancelable: true
+                bubbles: true
             })
         );
 
         if (
             active.rotation === (before + 1) % 4 &&
             JSON.stringify(active.shape) === expectedShape &&
-            JSON.stringify(active.shape) !== beforeShape &&
             rotateActions - beforeActions === 1
         ) {
             correct++;
@@ -829,7 +1095,6 @@ $('input-test').onclick = async () => {
 
     testing = false;
 
-    // 검사 전용 판을 종료하고 일반 게임 대기로 복귀
     reset();
     setState('READY');
 
@@ -840,7 +1105,7 @@ $('input-test').onclick = async () => {
         `생성한 동일 입력: 10회\n` +
         `입력별 정확한 1회 회전: ${correct}회\n` +
         `검사 소요 시간: ${ms.toFixed(2)}ms\n` +
-        `검사 조건: 빈 보드, T 블록, 위 방향키\n` +
+        `검사 조건: 빈 보드, T 블록\n` +
         `검사 방법: 자동 KeyboardEvent`;
 
     report.style.color = pass
@@ -854,8 +1119,10 @@ $('input-test').onclick = async () => {
 // ========================================
 // 최초 실행
 // ========================================
+
 initRecords();
 
 reset();
 sync();
+
 requestAnimationFrame(frame);
