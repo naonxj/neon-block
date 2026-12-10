@@ -76,36 +76,120 @@ let runInterval = CONFIG.garbageInterval;
 // ========================================
 
 function loadBest() {
+
     try {
+
         const raw = localStorage.getItem(BEST_KEY);
 
-        if (raw === null) return 0;
+        // 저장 데이터가 없는 경우
+        if (raw === null) {
+
+            $('storage-status').textContent =
+                '저장 기록 없음 · 기본값으로 시작';
+
+            return 0;
+        }
+
+        // 숫자 형식 확인
+        if (!/^\d+$/.test(raw)) {
+
+            localStorage.removeItem(BEST_KEY);
+
+            $('storage-status').textContent =
+                '손상된 최고 점수 복구 완료';
+
+            return 0;
+        }
 
         const value = Number(raw);
 
-        return Number.isSafeInteger(value) && value >= 0
-            ? value
-            : 0;
+        // 유효하지 않은 점수 확인
+        if (
+            !Number.isSafeInteger(value) ||
+            value < 0
+        ) {
 
-    } catch {
+            localStorage.removeItem(BEST_KEY);
+
+            $('storage-status').textContent =
+                '잘못된 최고 점수 복구 완료';
+
+            return 0;
+        }
+
+        $('storage-status').textContent =
+            '최고 점수 불러오기 완료';
+
+        return value;
+
+    } catch (error) {
+
+        $('storage-status').textContent =
+            '저장소 접근 오류 · 기본값으로 실행';
+
         return 0;
     }
 }
 
 function saveBest() {
+
     try {
+
         localStorage.setItem(
             BEST_KEY,
             String(bestScore)
         );
 
+        $('storage-status').textContent =
+            '최고 점수 저장 완료';
+
         return true;
 
-    } catch {
+    } catch (error) {
+
+        $('storage-status').textContent =
+            '최고 점수 저장 실패';
+
         return false;
     }
 }
+function resetBestScore() {
 
+    if (
+        testing ||
+        state === 'PLAYING' ||
+        state === 'PAUSED'
+    ) {
+
+        $('storage-status').textContent =
+            '게임 종료 후 초기화할 수 있습니다.';
+
+        return;
+    }
+
+    if (!confirm(
+        '최고 점수를 초기화하시겠습니까?'
+    )) return;
+
+    try {
+
+        localStorage.removeItem(BEST_KEY);
+
+        bestScore = 0;
+        previousBest = 0;
+
+        reset();
+        setState('READY');
+
+        $('storage-status').textContent =
+            '최고 점수가 초기화되었습니다.';
+
+    } catch (error) {
+
+        $('storage-status').textContent =
+            '최고 점수 초기화에 실패했습니다.';
+    }
+}
 
 // ========================================
 // 게임 초기화
@@ -1121,6 +1205,11 @@ $('input-test').onclick = async () => {
 // ========================================
 
 initRecords();
+
+$('reset-best').onclick = () => {
+    resetBestScore();
+    $('reset-best').blur();
+};
 
 reset();
 sync();

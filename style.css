@@ -1218,3 +1218,39 @@ footer {
         grid-column: 1 / -1;
     }
 }
+/* ========================================
+   CARD 4 - STORAGE STATUS
+======================================== */
+
+#reset-best {
+    color: #ffdf61;
+    border-color: #786638;
+}
+
+#reset-best:hover {
+    background: #302a20;
+}
+
+.storage-status {
+    color: #46ecaa;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.record-buttons {
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+}
+
+.storage-status {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 620px) {
+
+    .storage-status {
+        font-size: 9px;
+    }
+}

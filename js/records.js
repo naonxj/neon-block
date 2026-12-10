@@ -56,9 +56,17 @@ function loadRecords() {
 
     try {
 
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(
+            STORAGE_KEY
+        );
 
-        if (!raw) return [];
+        if (raw === null) {
+
+            storageWarning =
+                '저장된 플레이 기록 없음';
+
+            return [];
+        }
 
         const data = JSON.parse(raw);
 
@@ -66,15 +74,26 @@ function loadRecords() {
             !Array.isArray(data) ||
             !data.every(isValidRecord)
         ) {
+
             throw new Error('Invalid records');
         }
 
         return data;
 
-    } catch {
+    } catch (error) {
 
-        storageWarning =
-            '저장 기록을 불러오지 못했습니다.';
+        try {
+
+            localStorage.removeItem(STORAGE_KEY);
+
+            storageWarning =
+                '손상된 기록 복구 완료 · 빈 기록으로 시작';
+
+        } catch {
+
+            storageWarning =
+                '저장소 접근 오류 · 임시 기록으로 실행';
+        }
 
         return [];
     }
